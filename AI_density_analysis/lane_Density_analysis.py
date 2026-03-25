@@ -22,7 +22,25 @@ def analyze_lane(lane):
     print(f"\n🔍 Analyzing {lane} → {chosen_image}")
 
     results = model(img_path)
-    count = sum(1 for box in results[0].boxes if model.names[int(box.cls[0])] in VEHICLE_CLASSES)
+
+    # 🔥 Draw bounding boxes on image
+    annotated_img = results[0].plot()
+
+    # 🔥 Ensure folder exists
+    os.makedirs("annotated", exist_ok=True)
+
+# 🔥 Save annotated image
+    name, ext = os.path.splitext(chosen_image)
+    output_filename = f"{name}_annotated{ext}"
+
+    output_path = os.path.join("annotated", output_filename)
+    cv2.imwrite(output_path, annotated_img)
+
+# Count vehicles
+    count = sum(
+        1 for box in results[0].boxes
+        if model.names[int(box.cls[0])] in VEHICLE_CLASSES
+    )
 
     data = {
         "locationName": f"{lane} Lane",

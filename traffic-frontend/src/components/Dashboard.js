@@ -11,7 +11,7 @@ const [currentSignal, setCurrentSignal] = useState("");
   const [timer, setTimer] = useState(0);
   const prevLaneRef = useRef("");
   const timerRef = useRef(null);
-
+const [signalState, setSignalState] = useState("GREEN");
   const fetchData = async () => {
   try {
     // 1️⃣ Get current lane + green time
@@ -21,7 +21,7 @@ const [currentSignal, setCurrentSignal] = useState("");
     const time = currentData.greenTime;
 
     // ✅ Update only if lane changed
-    if (lane !== prevLaneRef.current) {
+    if (lane !== prevLaneRef.current && timer <= 1){
       setCurrentLane(lane);
       setTimer(time);
       prevLaneRef.current = lane;
@@ -67,30 +67,51 @@ const [currentSignal, setCurrentSignal] = useState("");
 
   // Initial fetch + every 5s update
   useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  fetchData(); // initial load only
+}, []);
 
   // Countdown timer logic
   useEffect(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (timer > 0) {
-      timerRef.current = setInterval(() => {
-        setTimer((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(timerRef.current);
-  }, [timer]);
+  if (timerRef.current) clearInterval(timerRef.current);
 
-  const getSignalImage = (laneBase) =>
-    laneBase === currentLane ? "/images/green-signal.png" : "/images/red-signal.png";
+  if (timer > 0) {
+    timerRef.current = setInterval(() => {
+      setTimer((prev) => {
+  // 🟡 Yellow phase
+  if (prev <= 3 && prev > 0) {
+    setSignalState("YELLOW");
+  }
+
+  // 🔥 CALL BACKEND at 5 sec
+  if (prev === 5 || prev <= 1) {
+  fetchData();
+}
+
+  // 🔴 Switch at 0
+  if (prev <= 1) {
+    clearInterval(timerRef.current);
+    setSignalState("GREEN");
+    fetchData();
+    return 0;
+  }
+
+  return prev - 1;
+});
+    }, 1000);
+  }
+
+  return () => clearInterval(timerRef.current);
+}, [timer]);
+  const getSignalImage = (laneBase) => {
+  // 🔴 If not current lane → always red
+  if (laneBase !== currentLane) return "/images/red-signal.png";
+
+  // 🟡 If current lane + last 3 sec → yellow
+  if (signalState === "YELLOW") return "/images/yellow-signal.png";
+
+  // 🟢 Otherwise → green
+  return "/images/green-signal.png";
+};
 
   return (
     <div style={{ minHeight: "100vh", background: "#0f4c81", color: "#fff", padding: 20 }}>

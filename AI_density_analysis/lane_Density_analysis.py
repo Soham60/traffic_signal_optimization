@@ -30,8 +30,7 @@ def analyze_lane(lane):
     os.makedirs("annotated", exist_ok=True)
 
 # 🔥 Save annotated image
-    name, ext = os.path.splitext(chosen_image)
-    output_filename = f"{name}_annotated{ext}"
+    output_filename = f"{lane.lower()}.jpg"
 
     output_path = os.path.join("annotated", output_filename)
     cv2.imwrite(output_path, annotated_img)
@@ -44,7 +43,7 @@ def analyze_lane(lane):
 
     data = {
         "locationName": f"{lane} Lane",
-        "videoFileName": chosen_image,
+        "videoFileName": output_filename,
         "vehicleCount": count,
         "analyzedAt": str(datetime.now())
     }

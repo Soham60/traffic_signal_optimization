@@ -1,5 +1,0 @@
-Lane,Vehicle_Count,Density,Suggested_Green_Time,Annotated_Image
-North,12,0.3,32,C:\Users\Soham Sheth\OneDrive\Desktop\traffic_density_analysis_using_AI\AI_density_analysis\annotated\north_annotated.jpg
-South,20,0.5,40,C:\Users\Soham Sheth\OneDrive\Desktop\traffic_density_analysis_using_AI\AI_density_analysis\annotated\south_annotated.jpg
-East,30,0.75,50,C:\Users\Soham Sheth\OneDrive\Desktop\traffic_density_analysis_using_AI\AI_density_analysis\annotated\east_annotated.jpg
-West,7,0.17,26,C:\Users\Soham Sheth\OneDrive\Desktop\traffic_density_analysis_using_AI\AI_density_analysis\annotated\west_annotated.jpg

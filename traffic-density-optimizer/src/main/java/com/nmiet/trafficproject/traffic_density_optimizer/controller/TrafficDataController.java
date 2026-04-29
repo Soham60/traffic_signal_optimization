@@ -65,15 +65,35 @@ public TrafficData addTrafficData(@RequestBody TrafficData data) {
     }
 
      // ✅ NEW: Get suggested green time for a lane (default 15 sec)
-    @GetMapping("/green-time/{lane}")
-    public int getGreenTime(@PathVariable String lane) {
-        List<TrafficData> allData = trafficDataService.getAllTrafficData();
-        return allData.stream()
-                .filter(d -> d.getLocationName().equalsIgnoreCase(lane + " Lane"))
-                .mapToInt(TrafficData::getSuggestedGreenTime)
-                .max()
-                .orElse(15); // default if no data found
+   @GetMapping("/green-time/{lane}")
+public int getGreenTime(@PathVariable String lane) {
+
+    List<TrafficData> allData = trafficDataService.getAllTrafficData();
+
+    double totalDensity = allData.stream()
+            .mapToDouble(TrafficData::getAvgDensity)
+            .sum();
+
+    TrafficData currentLaneData = allData.stream()
+            .filter(d -> d.getLocationName().equalsIgnoreCase(lane + " Lane"))
+            .findFirst()
+            .orElse(null);
+
+    if (currentLaneData == null || totalDensity == 0) {
+        return 15;
     }
+
+    // 🔥 Proportional formula
+    double Gi = (currentLaneData.getAvgDensity() / totalDensity) * 120;
+
+    int finalTime = (int) Math.max(Gi, 15);
+
+    // 🔥 VERY IMPORTANT: update DB so dashboard matches
+    currentLaneData.setSuggestedGreenTime(finalTime);
+    trafficDataService.saveTrafficData(currentLaneData);
+
+    return finalTime;
+}
 
 
     // ✅ Get all traffic records

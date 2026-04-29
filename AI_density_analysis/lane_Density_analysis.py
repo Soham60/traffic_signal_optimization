@@ -47,6 +47,7 @@ def analyze_lane(lane):
         "vehicleCount": count,
         "analyzedAt": str(datetime.now())
     }
+    
 
     r = requests.post(f"{API_BASE}/add", json=data)
     print(f"📤 Sent {lane} data → {r.status_code}")
